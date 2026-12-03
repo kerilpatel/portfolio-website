@@ -12,6 +12,7 @@ import lumen from "./lumen.png";
 import menu from "./menu.svg";
 import mobile from "./mobile.png";
 import nvidiaGenAiBadge from "./nvidia-genai-badge.png";
+import nvidiaMultimodalBadge from "./nvidia-multimodal-badge.png";
 import office from "./office.png";
 import projectPlaceholder from "./project-placeholder.svg";
 import school from "./school.png";
@@ -32,6 +33,7 @@ export {
   college,
   school,
   nvidiaGenAiBadge,
+  nvidiaMultimodalBadge,
   projectPlaceholder,
   lumen,
   logator,
