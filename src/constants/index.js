@@ -9,6 +9,7 @@ import {
   lumen,
   mobile,
   nvidiaGenAiBadge,
+  nvidiaMultimodalBadge,
   office,
   school,
   web,
@@ -322,6 +323,13 @@ const projects = [
 ];
 
 const certifications = [
+  {
+    name: "NVIDIA-Certified Associate: Generative AI Multimodal",
+    issuer: "NVIDIA",
+    date: "Dec 2026 – Dec 2028",
+    badge: nvidiaMultimodalBadge,
+    link: "https://credential.nvidia.com/9f32d8d5-a498-48c6-b560-847c6a1c669f",
+  },
   {
     name: "GitHub Certified: Agentic AI Developer",
     issuer: "GitHub",
