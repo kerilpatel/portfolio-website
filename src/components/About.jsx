@@ -10,7 +10,10 @@ import { fadeIn, textVariant } from "../utils/motion";
 const highlights = [
   { label: "3+ Years", detail: "Frontend, Backend & Applied AI" },
   { label: "Sr. Software Engineer", detail: "NEXA" },
-  { label: "Nvidia Certified", detail: "Generative AI and LLMs" },
+  {
+    label: "NVIDIA & GitHub Certified",
+    detail: "GenAI LLMs, GenAI Multimodal & Agentic AI",
+  },
   { label: "B.E. Computer Science", detail: "RV Institute, Bengaluru" },
 ];
 
@@ -77,9 +80,10 @@ const About = () => {
             variants={fadeIn("left", "", 0.4, 1)}
             className="mt-4 text-secondary text-[17px] max-w-2xl leading-[30px]"
           >
-            I'm NVIDIA-Certified in Generative AI LLMs and AWS Certified as a
-            Cloud Practitioner, and I enjoy working across the stack — from
-            SDK development to LLM-powered systems.
+            I'm NVIDIA-Certified in Generative AI LLMs and Generative AI
+            Multimodal, GitHub Certified as an Agentic AI Developer, and AWS
+            Certified as a Cloud Practitioner. I enjoy working across the stack
+            — from SDK development to LLM-powered systems.
           </motion.p>
 
           <motion.div
