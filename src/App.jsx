@@ -16,7 +16,9 @@ import {
 const App = () => {
   return (
     <BrowserRouter>
-      <div className="relative z-0 bg-primary">
+      {/* Clipped because sections wait off to the right before sliding in,
+          which would widen the page on phones and push the menu off screen. */}
+      <div className="relative z-0 overflow-x-clip bg-primary">
         <div className="bg-hero-pattern bg-cover">
           <Navbar />
           <Hero />
