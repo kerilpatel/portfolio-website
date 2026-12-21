@@ -1,3 +1,4 @@
+import { Suspense, lazy, useEffect, useState } from "react";
 import { BrowserRouter } from "react-router-dom";
 
 import {
@@ -13,7 +14,23 @@ import {
   Works,
 } from "./components";
 
+/** A separate chunk: the page never waits for the chat, and if the chunk fails
+ *  to load the page carries on without it. */
+const ChatWidget = lazy(() =>
+  import("./components/chat/ChatWidget").catch(() => ({
+    default: () => null,
+  })),
+);
+
 const App = () => {
+  const [loaded, setLoaded] = useState(document.readyState === "complete");
+
+  useEffect(() => {
+    const onLoad = () => setLoaded(true);
+    window.addEventListener("load", onLoad);
+    return () => window.removeEventListener("load", onLoad);
+  }, []);
+
   return (
     <BrowserRouter>
       {/* Clipped because sections wait off to the right before sliding in,
@@ -34,6 +51,11 @@ const App = () => {
         </div>
         <Footer />
       </div>
+      {loaded && import.meta.env.VITE_CHAT_API_URL && (
+        <Suspense fallback={null}>
+          <ChatWidget />
+        </Suspense>
+      )}
     </BrowserRouter>
   );
 };

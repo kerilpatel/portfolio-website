@@ -155,6 +155,23 @@
   }
 }
 
+.chat-enter {
+  animation: chat-enter 0.2s ease-out;
+}
+
+@keyframes chat-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-enter {
+    animation: none;
+  }
+}
+
 .canvas-loader {
   font-size: 10px;
   width: 1em;
