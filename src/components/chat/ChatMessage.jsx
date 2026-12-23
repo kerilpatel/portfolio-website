@@ -1,4 +1,6 @@
 /* eslint-disable react/prop-types */
+import { ThumbsDown, ThumbsUp } from "lucide-react";
+
 import { mailtoHref, parseBlocks, parseInline } from "../../utils/chat";
 
 const Inline = ({ parts }) =>
@@ -81,8 +83,43 @@ const Thinking = ({ slow }) => (
   </div>
 );
 
-const ChatMessage = ({ message, slow, onEmail }) => {
-  const { role, text, handoff } = message;
+const RATINGS = [
+  { rating: "up", label: "Helpful", Icon: ThumbsUp },
+  { rating: "down", label: "Not helpful", Icon: ThumbsDown },
+];
+
+/** Only on a finished answer: a handoff is not an answer to rate, and
+ *  without a request id there is nothing for the vote to point at. */
+const Rating = ({ current, onRate }) => (
+  <div className="-mb-1 -ml-1.5 flex items-center gap-0.5">
+    {RATINGS.map(({ rating, label, Icon }) => (
+      <button
+        key={rating}
+        type="button"
+        aria-label={label}
+        aria-pressed={current === rating}
+        onClick={() => onRate(rating)}
+        className={`rounded-full p-1.5 transition-colors hover:bg-white/10 hover:text-white ${
+          current === rating ? "text-[#bfa3ff]" : "text-secondary"
+        }`}
+      >
+        <Icon
+          size={15}
+          aria-hidden="true"
+          fill={current === rating ? "currentColor" : "none"}
+        />
+      </button>
+    ))}
+    {current && (
+      <span className="pl-1 text-[12px] text-secondary">
+        Thanks for the feedback
+      </span>
+    )}
+  </div>
+);
+
+const ChatMessage = ({ message, slow, onEmail, onRate }) => {
+  const { role, text, handoff, requestId, rating } = message;
   const fromVisitor = role === "user";
   return (
     <div className={`flex ${fromVisitor ? "justify-end" : "justify-start"}`}>
@@ -98,6 +135,9 @@ const ChatMessage = ({ message, slow, onEmail }) => {
         {!fromVisitor && !text && <Thinking slow={slow} />}
         {!fromVisitor &&
           parseBlocks(text).map((block, i) => <Block key={i} {...block} />)}
+        {!fromVisitor && requestId && !handoff && onRate && (
+          <Rating current={rating} onRate={onRate} />
+        )}
         {handoff && (
           <a
             href={mailtoHref(handoff)}

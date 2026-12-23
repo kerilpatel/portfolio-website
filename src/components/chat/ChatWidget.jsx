@@ -6,6 +6,7 @@ import { trackEvent } from "../../utils/analytics";
 import {
   MAX_MESSAGE_LENGTH,
   askChat,
+  rateReply,
   toHistory,
   wakeChat,
 } from "../../utils/chat";
@@ -195,7 +196,11 @@ const ChatWidget = () => {
     clearTimeout(slowTimer);
     if (!result) return;
 
-    const answer = { text: result.text, handoff: result.handoff };
+    const answer = {
+      text: result.text,
+      handoff: result.handoff,
+      requestId: result.requestId,
+    };
     show(answer);
     save(MESSAGES_KEY, [
       ...earlier,
@@ -220,6 +225,18 @@ const ChatWidget = () => {
             } before a short break.`,
       );
     }
+  };
+
+  /** One vote per reply; a click on the other thumb changes it. The API
+   *  keeps every vote, so the latest per reply is the one to count. */
+  const rate = (index, rating) => {
+    const message = messages[index];
+    if (!message.requestId || message.rating === rating) return;
+    const next = messages.map((m, i) => (i === index ? { ...m, rating } : m));
+    setMessages(next);
+    save(MESSAGES_KEY, next);
+    rateReply({ apiUrl: API_URL, requestId: message.requestId, rating });
+    trackEvent("chat_feedback", { rating });
   };
 
   const onSubmit = (e) => {
@@ -294,6 +311,7 @@ const ChatWidget = () => {
                 message={message}
                 slow={slow}
                 onEmail={(reason) => trackEvent("chat_email_click", { reason })}
+                onRate={(rating) => rate(i, rating)}
               />
             ))}
             {notice && (
