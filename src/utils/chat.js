@@ -96,7 +96,8 @@ const headerNumber = (res, name) => {
 
 /**
  * Sends one question. `onText` receives the reply so far, for rendering while
- * it streams. Resolves to `{ text, handoff?, remaining?, retryAfter? }`, or to
+ * it streams. Resolves to `{ text, handoff?, remaining?, retryAfter?,
+ * requestId? }`, or to
  * `null` if `signal` was aborted.
  */
 export const askChat = async ({
@@ -130,6 +131,8 @@ export const askChat = async ({
     limits = {
       remaining: headerNumber(res, "X-RateLimit-Remaining"),
       retryAfter: headerNumber(res, "Retry-After"),
+      // What a 👍/👎 on this reply points at.
+      requestId: res.headers.get("X-Request-Id") ?? undefined,
     };
 
     // Refusals (rate limit, question cap, budget) are JSON even though a
@@ -167,6 +170,18 @@ export const askChat = async ({
     signal?.removeEventListener("abort", abort);
   }
 };
+
+/** Records a 👍/👎. Best effort: a lost rating is not worth an error. */
+export const rateReply = ({ apiUrl, requestId, rating, fetchImpl = fetch }) =>
+  fetchImpl(`${apiUrl}/api/feedback`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ requestId, rating }),
+    keepalive: true,
+  }).then(
+    (res) => res.ok,
+    () => false,
+  );
 
 /** Starts waking the API before the visitor has typed anything. */
 export const wakeChat = (apiUrl) => {

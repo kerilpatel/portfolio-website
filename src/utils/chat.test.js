@@ -6,6 +6,7 @@ import {
   mailtoHref,
   parseBlocks,
   parseInline,
+  rateReply,
   toHistory,
 } from "./chat.js";
 
@@ -43,6 +44,7 @@ test("streams a reply and reports the allowance", async () => {
       ['data: {"delta":"Hel"}\n\n', 'data: {"delta":"lo"}\n\ndata: [DONE]\n\n'],
       {
         "X-RateLimit-Remaining": "3",
+        "X-Request-Id": "abc",
       },
     ),
     { onText: (text) => seen.push(text) },
@@ -51,6 +53,7 @@ test("streams a reply and reports the allowance", async () => {
   assert.equal(result.text, "Hello");
   assert.equal(result.handoff, undefined);
   assert.equal(result.remaining, 3);
+  assert.equal(result.requestId, "abc");
 });
 
 test("survives chunks split at every byte, multi-byte characters included", async () => {
@@ -196,4 +199,34 @@ test("blocks separate paragraphs from lists", () => {
     { type: "paragraph", lines: ["Bye"] },
     { type: "numbers", lines: ["x"] },
   ]);
+});
+
+test("a rating posts only the reply's id and the vote", async () => {
+  let sent;
+  const ok = await rateReply({
+    apiUrl: "https://api.test",
+    requestId: "abc",
+    rating: "down",
+    fetchImpl: async (url, init) => {
+      sent = { url, body: JSON.parse(init.body) };
+      return new Response(null, { status: 204 });
+    },
+  });
+  assert.equal(ok, true);
+  assert.deepEqual(sent, {
+    url: "https://api.test/api/feedback",
+    body: { requestId: "abc", rating: "down" },
+  });
+});
+
+test("a rating that cannot be sent fails quietly", async () => {
+  const ok = await rateReply({
+    apiUrl: "https://api.test",
+    requestId: "abc",
+    rating: "up",
+    fetchImpl: async () => {
+      throw new TypeError("offline");
+    },
+  });
+  assert.equal(ok, false);
 });
